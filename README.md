@@ -8,25 +8,46 @@
 ₿   Ξ   ₳   ₮   ✕   ◎   ●   Ð   Ł   Ƀ   Ⱥ   ∞   ξ   ◈   ꜩ   ɱ   ε   ɨ   Ɓ   Μ   Đ  ⓩ  Ο   Ӿ   Ɍ  ȿ
 ```
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-brightgreen.svg)](https://github.com/asavinov/prosto/blob/master/LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/intelligent-trading-bot)](https://pypi.python.org/pypi/intelligent-trading-bot)
+[![PyPI - Downloads](https://img.shields.io/pypi/dm/intelligent-trading-bot)](https://github.com/asavinov/intelligent-trading-bot)
+[![Tests](https://github.com/asavinov/intelligent-trading-bot/actions/workflows/tests.yml/badge.svg)](https://github.com/asavinov/intelligent-trading-bot/actions/workflows/tests.yml)
+[![Docs](https://github.com/asavinov/intelligent-trading-bot/actions/workflows/docs.yml/badge.svg)](https://github.com/asavinov/intelligent-trading-bot/actions/workflows/docs.yml)
+[![Documentation](https://img.shields.io/badge/docs-latest-blue)](https://asavinov.github.io/intelligent-trading-bot/)
+
 > [![https://t.me/intelligent_trading_signals](https://img.shields.io/badge/Telegram-2CA5E0?logo=telegram&style=for-the-badge&logoColor=white)](https://t.me/intelligent_trading_signals) 📈 **<span style="font-size:1.5em;">[Intelligent Trading Signals](https://t.me/intelligent_trading_signals)</span>** 📉 **<https://t.me/intelligent_trading_signals>**
 
 # Intelligent trading bot
 
-The aim of the project is to develop an intelligent trading bot for automated trading including cryptocurrencies using state-of-the-art machine learning (ML) algorithms and feature engineering. The project provides the following major functionalities:
-* Clear and consistent separation between *offline* (batch) mode for training ML models and *online* (stream) mode for predicting based on the trained models. One of the main challenges here is to guarantee that the same (derived) features are used in both modes
-* Extensible approach to defining *derived features* using (Python) functions including standard technical indicators as well as arbitrary custom features
-* Providing possibility to work with different *trade frequencies* (time rasters), for example, 1 minute, 1 hour or 1 day
-* Customizable functions for sending signals or predictions in online mode, for example, sending to Telegram channels, API end-point, storing in a database or executing real transactions
-* Functions for *backtesting* and measuring trade performance on historic data which is more difficult because requires periodic re-train of the used ML models
-* *Trading service* for online mode which uses a configuration file to regtularly retrieve data updates, do analysis and send signals or execute trade transactions
+The aim of the project is to develop a generic forecasting framework that combines machine learning (ML) and feature engineering (FE). It can be applied to almost any kind of time-series and domain including crypto-currencies, classical stock markets, trading futures, energy markets and so on. It is important only that enough historic data is available to train ML models (like ARIMA or neural networks) and domain-knowledge is encoded in custom features using feature engineering (similar to moving averages but taking into account specifics of the problem domain). 
+
+The project provides the following major functionalities:
+
+- Principled separation between *two modes*: *Offline* (or batch) and *Online* (or stream). The challange is to avoid duplication of artifacts by defining the elements only one time and, on the other hand, ensuring the correct and consistent behavior when switching the modes.
+
+    - *Offline* mode is intended for automatically extracting knowledge from historic data, particularly for training ML models or determining statistical parameters
+
+    - *Online* mode is intended for making forecasts based on the knowledge (models) extracted from historic data as well as (expert) knowledge encoded in domain-specific features via feature engineering
+
+- *Extensible design* that provides an easy way to define and use *derived features* via (Python) functions. This includes both standard technical indicators and arbitrary [custom features](docs/features.md). Features can be encoded and parameterized by both expert domain-specific knowledge and knowledge extracted from historic data. The feature-engineering layer relies on the [column-oriented approach](docs/column-oriented-design.md), where new features are defined in terms of previously defined features, so that all features form a directed acyclic graph (DAG) of definitions
+
+- Support for different *trade frequencies* (time rasters or sample rates). For example, it is possible to develop a trading bot for 1 minute analysis, 1 hour analysis, or daily analysis.
+
+- Integration with the external environment through input and output adapters:
+    - *Input* data is provided via custom data collectors that fetch data from an external data source in online mode or download historic data in offline mode
+    - *Output* results are sent to consumers via custom functions that send forecasts (such as signals or predictions in online mode) to external consumers, for example Telegram channels, API endpoints, databases, or systems that execute real transactions
+
+- [Scripts](docs/scripts.md) for *backtesting* and measuring trade performance on historic data. In particular, walk-forward prediction can be performed by regularly re-training ML models and hence changing the behavior of the system.
+
+- A *[trading service](docs/server.md)* for online mode that uses a [configuration file](docs/configuration.md) to regularly retrieve data updates, perform analysis, and send signals or execute trade transactions
 
 # Intelligent trading signals
 
-The signaling service is running in cloud and sends its signals to this Telegram channel:
+It is a cloud signaling service demonstrating how this project can be used. It regulary sends its signals to this Telegram channel:
 
 📈 **[Intelligent Trading Signals](https://t.me/intelligent_trading_signals)** 📉 **<https://t.me/intelligent_trading_signals>**
 
-Everybody can subscribe to the channel to get the impression about the signals this bot can generate.
+Everybody can subscribe to the channel to get the impression about how this project can be used.
 
 Currently, the bot is configured using the following parameters:
 * Exchange: Binance
@@ -53,14 +74,14 @@ Here three arrows mean buy signal for bitcoin at the current price 74,896 and th
 For the signaler service to work, a number of ML models must be trained and the model files available for the service. All scripts run in batch mode by loading some input data and storing some output files. The batch scripts are located in the `scripts` module.
 
 If everything is configured, then the following scripts have to be executed:
-* `python -m scripts.download -c config.json`
-* `python -m scripts.merge -c config.json`
-* `python -m scripts.features -c config.json`
-* `python -m scripts.labels -c config.json`
-* `python -m scripts.train -c config.json`
-* `python -m scripts.predict -c config.json`
-* `python -m scripts.signals -c config.json`
-* `python -m scripts.output -c config.json`
+* `python -m itb.scripts.download -c config.json`
+* `python -m itb.scripts.merge -c config.json`
+* `python -m itb.scripts.features -c config.json`
+* `python -m itb.scripts.labels -c config.json`
+* `python -m itb.scripts.train -c config.json`
+* `python -m itb.scripts.predict -c config.json`
+* `python -m itb.scripts.signals -c config.json`
+* `python -m itb.scripts.output -c config.json`
 
 All necessary parameters are provided in the configuration file. The project provides some sample configuration files in the `configs` folder.
 
@@ -136,24 +157,3 @@ The service will periodically (for example, every minute) execute these tasks:
 * Apply several (previously trained) ML models by predicting values of the labels which are also treated as (more complex) derived features. Trained models are loaded from the `MODELS` folder specified in the configuration file
 * Aggregate the results of forecasting produced by different ML models and compute the final signal score which reflects the strength of the upward or downward trend. Here we use many previously computed scores as inputs and derive one output score. 
 * Execute functions for interacting with external systems, for example, by sending notifications to a Telegram channel. It is also possible to configure a real trader which will execute buy or sell transactions
-
-# Related projects
-
-- https://github.com/CryptoSignal/Crypto-Signal Github.com/CryptoSignal - #1 Quant Trading & Technical Analysis Bot
-- https://github.com/tensortrade-org/tensortrade An open source reinforcement learning framework for training, evaluating, and deploying robust trading agents
-- https://github.com/Superalgos/Superalgos Free, open-source crypto trading bot, automated bitcoin / cryptocurrency trading software, algorithmic trading bots. Visually design your crypto trading bot, leveraging an integrated charting system, data-mining, backtesting, paper trading, and multi-server crypto bot deployments
-- https://github.com/kieran-mackle/AutoTrader A Python-based development platform for automated trading systems - from backtesting to optimisation to livetrading
-- https://github.com/areed1192/python-trading-robot A trading robot, that can submit basic orders in an automated fashion using the TD API
-- https://github.com/jmrichardson/tuneta Intelligently optimizes technical indicators and optionally selects the least intercorrelated for use in machine learning models
-- https://github.com/Erfaniaa/binance-futures-trading-bot Easy-to-use multi-strategic automatic trading for Binance Futures with Telegram integration
-- https://github.com/smileinnovation/cryptocurrency-trading How to make profits in cryptocurrency trading with machine learning
-
-Backtesting
-- https://github.com/nautechsystems/nautilus_trader
-- https://github.com/mementum/backtrader
-- https://github.com/kernc/backtesting.py
-
-External integrations
-- https://github.com/ccxt/ccxt A JavaScript / Python / PHP cryptocurrency trading API with support for more than 100 bitcoin/altcoin exchanges
-- https://github.com/aiogram/aiogram Is a pretty simple and fully asynchronous framework for Telegram Bot API
-- https://github.com/sammchardy/python-binance
