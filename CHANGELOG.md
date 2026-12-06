@@ -1,6 +1,6 @@
 # Change Log
 
-* v0.8.0 (2026-12-06)
+* v0.8.1 (2026-12-06)
   * Specification of data windows train_size and predict_size with past and future horizons
   * Two different train and predict modes
   * Possibility to use models from any feature generator and not only those in the train section
