@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "intelligent-trading-bot"
-version = "0.8.dev"
+version = "0.8.0"
 description = "Intelligent Trading Bot: Automatically generating signals and trading based on machine learning and feature engineering"
 readme = "README.md"
 requires-python = ">=3.12"

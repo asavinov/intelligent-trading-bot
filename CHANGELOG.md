@@ -1,7 +1,16 @@
 # Change Log
 
-* v0.8.dev
-  * Added MT5 integration
+* v0.8.0 (2026-12-06)
+  * Specification of data windows train_size and predict_size with past and future horizons
+  * Two different train and predict modes
+  * Possibility to use models from any feature generator and not only those in the train section
+  * Refactor and improve managing data in the server
+  * Introduce a centralized model store with new structure and using it from feature generators
+  * Unify generators signatures used for different purposes (features, labels, train, predict, signals etc.)
+  * Refactor and unify data collector functions
+  * Refactor Analyzer by removing intermediate klines and managing directly data frame
+  * Refactor trained features by separating train and predict steps
+  * Added MT5 data collector
 
 * v0.7.0 (2025-04-27)
   * introduce a generic format for output functions like notifiers and traders
