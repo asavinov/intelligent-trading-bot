@@ -41,7 +41,6 @@ def train_lc(df_X, df_y, model_config: dict):
     train_conf = model_config.get("train", {})
 
     args = train_conf.copy()
-    args["n_jobs"] = -1
     args["verbose"] = 0
     model = LogisticRegression(**args)
 
