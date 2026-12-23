@@ -60,6 +60,7 @@ The data provider is specified in the `venue` attribute. Currently, the followin
 - `binance`: Binance
 - `mt5`: MT5
 - `yahoo`: Yahoo
+- `assetfeed`: AssetFeed (daily mention counts and sentiment, batch mode only)
 
 ## Downloader
 
@@ -72,6 +73,44 @@ python -m itb.scripts.download -c config.json
 ```
 
 If the configuration file defines two data sources with the required attributes, the script will download two files and store them in their respective folders.
+
+## AssetFeed: mention counts and sentiment
+
+The `assetfeed` venue downloads two daily series for an asset from [AssetFeed](https://assetfeed.com/market-data/api): how often it was mentioned and its sentiment index (0 is very bearish, 100 is very bullish). No prices are provided, so it is used as an additional data source next to the price data. It works with the `download` script only, not with the online service.
+
+Set an API key in the `ASSETFEED_API_KEY` environment variable and describe the download in its own configuration file:
+
+```jsonc
+{
+  "venue": "assetfeed",
+  "data_folder": "./DATA",
+  "time_column": "timestamp",
+  "freq": "1D",
+  "data_sources": [
+    {"folder": "bitcoin", "file": "assetfeed"} // The folder is the AssetFeed identifier
+  ]
+}
+```
+
+```console
+python -m itb.scripts.download -c config-assetfeed.json
+```
+
+The result is `DATA/bitcoin/assetfeed.csv` with the columns `timestamp`, `mentions` and `sentiment`. For assets other than cryptocurrencies, add `asset_class` to the data source (`stock`, `etf`, `forex` or `commodity`).
+
+Each run requests the last 7 days and appends them to the file, so the history grows if the script is run at least once a week. The data is published with a delay, and the latest row can be two days old.
+
+To merge it with daily price data, list both sources in the configuration used by the `merge` script:
+
+```jsonc
+"freq": "1D",
+"data_sources": [
+  {"folder": "BTCUSDT", "file": "klines", "column_prefix": ""},
+  {"folder": "bitcoin", "file": "assetfeed", "column_prefix": "af"}
+]
+```
+
+This adds the columns `af_mentions` and `af_sentiment`. Note that the merged table ends at the last date of the shortest source, so it stops at the latest AssetFeed day. Days without AssetFeed data stay empty unless `merge_interpolate` is enabled. Use a daily frequency: a value describes a whole UTC day and is not known before that day is over.
 
 ## Merging data sources
 
